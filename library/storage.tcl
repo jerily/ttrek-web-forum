@@ -32,6 +32,14 @@ proc ::ttrek::web::forum::require_moderator {config current} {
     if {![can_moderate $config $current]} {::ttrek::web::user::fail 403 "Moderator permission is required."}
 }
 proc ::ttrek::web::forum::public_filter {store} {predicate $store {status published hidden 0}}
+
+proc ::ttrek::web::forum::recent_discussions_query {config properties request context} {
+    set limit [dict get $properties limit]
+    if {![string is integer -strict $limit] || $limit < 1 || $limit > 20} {error "limit must be between 1 and 20"}
+    set query [db_select web_forum_topics -columns {id title last_activity_at}]
+    set query [db_where $query [public_filter [dict get $config -store]]]
+    db_limit [db_order_by $query -expr {last_activity_at DESC, id DESC}] $limit
+}
 proc ::ttrek::web::forum::visible {config current row} {
     if {[can_moderate $config $current]} {return 1}
     expr {![dict get $row hidden] && ([dict get $row status] eq "published" || \

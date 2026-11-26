@@ -11,6 +11,17 @@
     },
     "docs": "MOUNTING.md"
   },
+  "widgets": {
+    "namespace": "forum",
+    "elements": {
+      "recent_discussions": {
+        "template": "forum/recent-discussions.html.jinja",
+        "properties": {"limit": {"type": "integer", "default": 5, "minimum": 1, "maximum": 20}},
+        "query": ["::ttrek::web::forum::recent_discussions_query", {"bind": "config"}],
+        "format": ["::ttrek::web::forum::recent_discussions_fields", {"bind": "config"}]
+      }
+    }
+  },
   "inputs": {},
   "router": {
     "engine": "tpathexp",

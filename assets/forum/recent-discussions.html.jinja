@@ -1,0 +1,7 @@
+<ul class="forum-recent-discussions">
+{% for topic in widget_data.items %}
+  <li><a href="{{ topic.url }}">{{ topic.title }}</a> <time datetime="{{ topic.datetime }}">{{ topic.label }}</time></li>
+{% else %}
+  <li>No discussions yet.</li>
+{% endfor %}
+</ul>
