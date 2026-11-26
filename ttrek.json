@@ -1,0 +1,37 @@
+{
+  "name": "ttrek-web-forum",
+  "license": "MIT",
+  "version": "1.0.0",
+  "scripts": {},
+  "dependencies": {
+    "ttrek-web-core": "^0.1.0",
+    "tpersist": "^0.1.4",
+    "tcl": ">=9.1.0,<10.0.0",
+    "ttrek-web-user": "^1.0.0",
+    "ksuid-tcl": "^1.0.5",
+    "cmark-gfm-tcl": "^0.1.0",
+    "topenapi": "^0.2.0",
+    "tcaptcha": "^1.0.0"
+  },
+  "devDependencies": {},
+  "build": {
+    "default": [
+      {
+        "cmd": "cd"
+      },
+      {
+        "cmd": "cmake_config",
+        "options": [
+          {
+            "name": "BUILD_TESTING",
+            "value": "OFF"
+          }
+        ]
+      },
+      {
+        "cmd": "cmake_install",
+        "config": "Release"
+      }
+    ]
+  }
+}
