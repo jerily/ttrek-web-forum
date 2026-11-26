@@ -1,3 +1,15 @@
+proc ::ttrek::web::forum::recent_discussions_fields {config rows} {
+    set items {}
+    foreach row $rows {
+        set activity [timestamp [dict get $row last_activity_at]]
+        set fields [::ttrek::web::user::text_fields [dict create title [dict get $row title] \
+            url [dict get $config -prefix]/topic/[dict get $row id] \
+            datetime [dict get $activity datetime] label [dict get $activity label]]]
+        lappend items [list M $fields]
+    }
+    dict create items [list L $items]
+}
+
 proc ::ttrek::web::forum::render_body {config markdown} {
     set callback [dict get $config -config render_markdown]
     if {$callback eq {}} {return [::cmark_gfm::render_gfm_html $markdown]}

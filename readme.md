@@ -12,6 +12,12 @@ Bodies are Markdown, rendered with raw HTML and unsafe links disabled. The forum
 includes a visual/source editor and responsive styling that also works inside a
 host's shared layout.
 
+The installed manifest exports `forum/recent_discussions` for use with
+`ttrek-web-widgets`. A page can select `{forum/recent_discussions {limit 5}}`.
+The public widget reads the current tenant's visible, published topics in one
+query, newest activity first, and links through this mount's prefix. The limit
+defaults to 5 and accepts 1 through 20.
+
 ```tcl
 package require ttrek-web-forum
 ::ttrek::web::forum::initdb $connection
