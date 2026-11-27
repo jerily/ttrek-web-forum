@@ -89,7 +89,7 @@ CAPTCHA policy, image renderer integration, and permission setup.
 
 ## Deferred loading
 
-`::ttrek::web::core::manifest ttrek-web-forum` reads [api.json](api.json) without loading
+`::ttrek::web::core::manifest ttrek-web-forum` reads [app.json](app.json) without loading
 the application handlers. Pass the manifest, prefix and mount configuration to
 `::ttrek::web::core::route_plan` to resolve bindings, middleware, and routes.
 
