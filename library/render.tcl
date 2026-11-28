@@ -75,7 +75,7 @@ proc ::ttrek::web::forum::render {config view current topic page request context
         set action [expr {$view eq "new" ? "new" : "reply"}]
         if {[allow_attachment $config $action]} {
             dict set fields attachment_picker [::ttrek::web::files::picker_html [dict get $config -files] \
-                {name attachment} $request $context]
+                {visibility public multiple true name attachment} $request $context]
         }
         if {[dict get $config -config posting_captcha]} {
             set fields [dict merge $fields [::ttrek::web::user::issue_form_captcha $auth \

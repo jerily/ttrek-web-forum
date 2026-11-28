@@ -22,9 +22,9 @@ proc ::attachmenttest::cleanup {} {
     ::tcltest::removeDirectory forum-files
 }
 
-proc ::attachmenttest::pdf {who} {
+proc ::attachmenttest::pdf {who {suffix {}}} {
     dict get [::ttrek::web::files::accept $::attachmenttest::store [dict get $::modtest::users $who id] \
-        {notes & links.pdf} application/pdf {%PDF-1.7}] id
+        {notes & links.pdf} application/pdf "%PDF-1.7$suffix"] id
 }
 
 test attachment-switches {topic and reply permissions control both the picker and submitted IDs} \
@@ -69,11 +69,11 @@ test attachment-limit {sixteen selections fit and the seventeenth is rejected} \
         -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
     ::attachmenttest::mount /board {allow_post_files true}
     set files {}
-    for {set i 0} {$i < 16} {incr i} {lappend files [::attachmenttest::pdf member]}
+    for {set i 0} {$i < 16} {incr i} {lappend files [::attachmenttest::pdf member $i]}
     set form [list title Topic body Text attachment [join $files ,]]
     set ok [::modtest::call member POST /board/new $form]
     set topic [file tail [dict get $ok headers location]]
-    lappend files [::attachmenttest::pdf member]
+    lappend files [::attachmenttest::pdf member 16]
     dict set form attachment [join $files ,]
     list [llength [::ttrek::web::files::attachments $::attachmenttest::store $topic]] \
         [dict get [::modtest::call member POST /board/new $form] statusCode]
