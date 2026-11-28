@@ -69,10 +69,18 @@ proc ::ttrek::web::forum::render {config view current topic page request context
         set open [expr {![dict get $topic locked] && ![dict get $topic hidden] && [dict get $topic status] eq "published"}]
     }
     if {$current ne {}} {dict set fields csrf [::ttrek::web::user::csrf $auth issue $request $context {}]}
-    if {$current ne {} && $view in {new topic} && $open && [dict get $config -config posting_captcha]} {
+    set editing [expr {$current ne {} && $view in {new topic} && $open}]
+    dict set fields attachment_picker {}
+    if {$editing} {
         set action [expr {$view eq "new" ? "new" : "reply"}]
-        set fields [dict merge $fields [::ttrek::web::user::issue_form_captcha $auth \
-            [captcha_binding $config $action $request] [::ttrek::web::user::cookie_token $auth $request] $context]]
+        if {[allow_attachment $config $action]} {
+            dict set fields attachment_picker [::ttrek::web::files::picker_html [dict get $config -files] \
+                {name attachment} $request $context]
+        }
+        if {[dict get $config -config posting_captcha]} {
+            set fields [dict merge $fields [::ttrek::web::user::issue_form_captcha $auth \
+                [captcha_binding $config $action $request] [::ttrek::web::user::cookie_token $auth $request] $context]]
+        }
     }
     set base [dict get $request path]
     set separator ?
@@ -132,6 +140,9 @@ proc ::ttrek::web::forum::render {config view current topic page request context
         dict set row profile_url $prefix/member/$author
         dict set row member [dict get [::ttrek::web::user::public_profile $store $author] display_name]
         set typedRow [::ttrek::web::user::text_fields $row]
+        if {$view in {topic queue moderate}} {
+            dict set typedRow attachments [attachment_rows $config [dict get $row id]]
+        }
         if {$view ne "history"} {
             dict set typedRow hidden [list BOOL [dict get $row hidden]]
             dict set typedRow locked [list BOOL [expr {[dict exists $row locked] && [dict get $row locked]}]]
@@ -141,6 +152,7 @@ proc ::ttrek::web::forum::render {config view current topic page request context
     }
     set typed [dict merge [dict get $config -config properties] [::ttrek::web::user::text_fields $fields]]
     dict set typed items [list L $items]
+    if {$topic ne {}} {dict set typed topic_attachments [attachment_rows $config [dict get $topic id]]}
     dict set typed topic_actions $topicActions
     dict set typed signed_in [list BOOL [expr {$current ne {}}]]
     dict set typed can_moderate [list BOOL $moderator]
@@ -148,7 +160,7 @@ proc ::ttrek::web::forum::render {config view current topic page request context
     dict set typed topic_hidden [list BOOL [expr {$topic ne {} && [dict get $topic hidden]}]]
     dict set typed topic_locked [list BOOL [expr {$topic ne {} && [dict get $topic locked]}]]
     dict set typed can_reply [list BOOL $open]
-    dict set typed editing [list BOOL [expr {$current ne {} && $view in {new topic} && $open}]]
+    dict set typed editing [list BOOL $editing]
 
     set body [render_template $config forum.html.jinja \
         [::tjson::typed_to_json [list M $typed]]]

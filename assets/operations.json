@@ -22,6 +22,11 @@
                 "minLength": 1,
                 "maxLength": 10000
               },
+              "attachment": {
+                "type": "string",
+                "pattern": "^(file_[0-9A-Za-z]{27}(,file_[0-9A-Za-z]{27})*)?$",
+                "maxLength": 527
+              },
               "captcha_id": {
                 "type": "string",
                 "pattern": "^[0-9a-f]{32}$"
@@ -60,6 +65,11 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 10000
+              },
+              "attachment": {
+                "type": "string",
+                "pattern": "^(file_[0-9A-Za-z]{27}(,file_[0-9A-Za-z]{27})*)?$",
+                "maxLength": 527
               },
               "captcha_id": {
                 "type": "string",

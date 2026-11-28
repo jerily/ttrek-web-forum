@@ -25,7 +25,7 @@ proc ::ttrek::web::forum::initdb {connection} {
 # Capture this site's settings and register each route before catch-all routes.
 proc ::ttrek::web::forum::prepare_mount {args} {
     variable root
-    set config [::ttrek::web::core::options {-store {} -user {} -prefix {} -config {} -secret_config {}} {*}$args]
+    set config [::ttrek::web::core::options {-store {} -user {} -files {} -prefix {} -config {} -secret_config {}} {*}$args]
     # Account credentials belong to the supplied user mount. Accept this
     # reserved option without retaining unused values in route command prefixes.
     dict size [dict get $config -secret_config]
@@ -33,6 +33,7 @@ proc ::ttrek::web::forum::prepare_mount {args} {
     set settings [::ttrek::web::core::options {
         prefix /forum title Forum master_template {} templates {} template_renderer {} properties {} widgets {} render_markdown {} assets_url {}
         page_size 20 body_max_length 10000 title_max_length 160 post_limit 30 moderation false posting_captcha false validate_templates true
+        allow_post_files false allow_reply_files false
     } {*}[dict get $config -config]]
     if {[dict get $config -store] eq {} || [dict get $config -user] eq {}} {error "-store and -user are required"}
     if {[dict get $config -prefix] eq {}} {dict set config -prefix [dict get $settings prefix]}
@@ -40,10 +41,20 @@ proc ::ttrek::web::forum::prepare_mount {args} {
         if {![string is integer -strict [dict get $settings $key]] || [dict get $settings $key] < 1} {error "$key must be a positive integer"}
     }
     if {[dict get $settings page_size] > 100} {error "page_size must be at most 100"}
-    if {![string is boolean -strict [dict get $settings moderation]]} {error "moderation must be a boolean"}
-    dict set settings moderation [expr {!![dict get $settings moderation]}]
-    if {![string is boolean -strict [dict get $settings posting_captcha]]} {error "posting_captcha must be a boolean"}
-    dict set settings posting_captcha [expr {!![dict get $settings posting_captcha]}]
+    foreach key {moderation posting_captcha allow_post_files allow_reply_files} {
+        if {![string is boolean -strict [dict get $settings $key]]} {error "$key must be a boolean"}
+        dict set settings $key [expr {!![dict get $settings $key]}]
+    }
+    set files [dict get $config -files]
+    if {$files ne {}} {
+        package require ttrek-web-files
+        if {[dict get $files -store -connection] ne [dict get $config -store -connection] ||
+                [dict get $files -user] ne [dict get $config -user]} {
+            error "Forum attachments require the same database connection and account mount."
+        }
+    } elseif {[dict get $settings allow_post_files] || [dict get $settings allow_reply_files]} {
+        error "Supply a -files mount to enable forum attachments."
+    }
     if {[dict get $settings posting_captcha]} {package require tcaptcha}
     set prefix [string trimright [dict get $config -prefix] /]
     if {![regexp {^(/[A-Za-z0-9_-]+)+$} $prefix]} {error "invalid forum prefix"}
@@ -105,13 +116,13 @@ proc ::ttrek::web::forum::render_widget {config name properties request context}
 proc ::ttrek::web::forum::asset {request context params} {
     variable root
     set name [dict get $params asset]
-    set types {forum.css text/css editor.css text/css markdown-editor.bundle.js text/javascript}
+    set types {forum.css text/css editor.css text/css markdown-editor.bundle.js text/javascript attachments.js text/javascript}
     if {![dict exists $types $name]} {return [::ttrek::web::core::response 404 {Asset not found.} text/plain]}
     set result [::ttrek::web::core::response 200 [::ttrek::web::core::read_text [file join $root assets $name]] "[dict get $types $name]; charset=utf-8"]
     dict set result headers cache-control {public, max-age=3600}
     return $result
 }
-foreach module {storage http render} {source [file join $::ttrek::web::forum::root library $module.tcl]}
+foreach module {storage attachments http render} {source [file join $::ttrek::web::forum::root library $module.tcl]}
 package provide ttrek-web-forum 1.1.2
 
 # Prepare the exact host/package composition without opening storage or mounting

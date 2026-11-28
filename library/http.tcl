@@ -32,7 +32,12 @@ proc ::ttrek::web::forum::post_form {config action current request context} {
     ::ttrek::web::user::validate_form $request $form [dict get $config -operations $action]
     set field [expr {$action eq "moderate" ? "reason" : "body"}]
     if {[string trim [dict get $form $field]] eq {}} {::ttrek::web::user::fail 400 "Enter a $field."}
-    if {$action in {new reply}} {render_body $config [dict get $form body]}
+    if {$action in {new reply}} {
+        if {[dict getdef $form attachment {}] ne {} && ![allow_attachment $config $action]} {
+            ::ttrek::web::user::fail 400 "Attachments are disabled for this form."
+        }
+        render_body $config [dict get $form body]
+    }
     ::ttrek::web::user::throttle $store [list forum [dict get $current id]] [dict get $config -config post_limit]
     if {$action in {new reply} && [dict get $config -config posting_captcha]} {
         set auth [dict get $config -user]
@@ -57,12 +62,15 @@ proc ::ttrek::web::forum::new {config request context params} {
             dict set entry title [string trim [dict get $form title]]
             dict set entry locked 0
             set store [dict get $config -store]
-            db_transaction [dict get $store -connection] {insert $store web_forum_topics $entry}
+            db_transaction [dict get $store -connection] {
+                insert $store web_forum_topics $entry
+                attach_files $config $entry $form
+            }
             return [redirect [dict get $config -prefix]/topic/[dict get $entry id]]
         }
         if {$current eq {}} {return [redirect [dict get $auth -prefix]/login]}
         render $config new $current {} {} $request $context
-    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB FILES} {message opts} - trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::topic {config request context params} {
     try {
@@ -87,6 +95,7 @@ proc ::ttrek::web::forum::topic {config request context params} {
                     ::ttrek::web::user::fail 409 "Discussion changed; reload and try again."
                 }
                 insert $store web_forum_replies $entry
+                attach_files $config $entry $form
                 refresh_activity $store $id
             }
             set page [page_rows $config web_forum_replies [reply_filter $config $current $id] 1 1]
@@ -95,7 +104,7 @@ proc ::ttrek::web::forum::topic {config request context params} {
         set query [query $request {page 1}]
         set page [page_rows $config web_forum_replies [reply_filter $config $current $id] [dict get $query page] 1]
         render $config topic $current $topic $page $request $context
-    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB FILES} {message opts} - trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::profile {config request context params} {
     try {

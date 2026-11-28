@@ -36,6 +36,7 @@ unregister the worker's handles and close its connection during shutdown.
 | --- | --- |
 | `-store` | Required account store from `ttrek-web-user::create`. |
 | `-user` | Required account mount from `ttrek-web-user::mount`, using the same store. |
+| `-files` | Optional file library mount for topic and reply attachments. |
 | `-prefix` | Non-root local path, default `/forum`. |
 | `-config` | Dictionary with `prefix`, `title`, `master_template`, `templates`, typed `properties`, named `widgets` callbacks, and limits below. |
 
@@ -94,6 +95,37 @@ author labels use the host-provided profile widget, with `Member` as the fallbac
 Groups and permissions are supplied by `ttrek-web-user`; see the policy below.
 Account setup, email delivery, session rotation and cookie configuration belong
 to `ttrek-web-user`; see its [mounting guide](../ttrek-web-user/MOUNTING.md).
+
+## File attachments
+
+Set `allow_post_files` to enable attachments on new topics and
+`allow_reply_files` to enable them on replies. Both default to false. Each
+enabled form lets a signed-in member upload or select up to 16 files from their
+library. Members can remove a selection before submitting the form. The files
+mount controls the accepted file types and upload size.
+Images appear inline and other files appear as download links.
+
+Initialize the files schema during site setup. Use a dedicated library scope
+for this forum and tenant, with the same connection and account mount as the
+forum. This example enables topic attachments only.
+
+```tcl
+package require ttrek-web-forum
+package require ttrek-web-files
+::ttrek::web::files::initdb $connection
+set files [::ttrek::web::files::create -connection $connection -scope community-forum -bucket $bucket]
+set library [::ttrek::web::files::mount $router -prefix /forum/files -user $accounts -store $files \
+    -read-authorize [list ::ttrek::web::forum::visible_file $accounts $files]]
+::ttrek::web::forum::mount $router -store $accountStore -user $accounts -files $library \
+    -config {allow_post_files true allow_reply_files false}
+```
+
+The optional `attachment` form field contains comma-separated file IDs. Saving checks
+ownership and records all attachments in the posting transaction. File owners retain access
+through their library. Other readers need access to the topic and, for a reply
+attachment, the reply itself. Moderators can inspect files in the review queue.
+Turning a setting off prevents new attachments on that form. Keep the files
+mount bound to continue serving existing attachments.
 
 ## Visual Markdown editor
 

@@ -4,7 +4,9 @@
     {% if topic_hidden %}<p class="forum-notice">This discussion is hidden from public view.</p>{% endif %}
     {% if topic_status == "pending" %}<p class="forum-notice">Waiting for moderator approval. This discussion is not public yet.</p>{% elif topic_status == "rejected" %}<p class="forum-notice">This submission was not approved.</p>{% endif %}
     {% if topic_locked %}<p class="forum-notice">This discussion is locked. New replies are closed.</p>{% endif %}
-    <div class="post-body markdown">{{ topic_html | safe }}</div>
+    <div class="post-body markdown">{{ topic_html | safe }}
+      {% set attachments = topic_attachments %}{% include "forum/attachments.html.jinja" %}
+    </div>
     {% if can_moderate %}<nav class="forum-actions" aria-label="Moderate discussion">{% for action in topic_actions %}<a href="{{ action.url }}">{{ action.label }}</a>{% endfor %}<a href="{{ topic_history_url }}">History</a></nav>{% endif %}
   </article>
   <h2 class="forum-section-title">Replies <span>{{ total }}</span></h2>
