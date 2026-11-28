@@ -152,5 +152,5 @@ proc ::ttrek::web::forum::render {config view current topic page request context
 
     set body [render_template $config forum.html.jinja \
         [::tjson::typed_to_json [list M $typed]]]
-    ::ttrek::web::user::response 200 $body
+    ::ttrek::web::core::response 200 $body
 }

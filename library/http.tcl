@@ -1,7 +1,7 @@
 # Validate bounded query parameters identically for local and Lambda requests.
 proc ::ttrek::web::forum::query {request defaults} {
     if {[dict exists $request queryString] && [dict get $request queryString] ne {}} {
-        set fields [::ttrek::web::user::form [dict create headers {content-type application/x-www-form-urlencoded} \
+        set fields [::ttrek::web::core::form [dict create headers {content-type application/x-www-form-urlencoded} \
             body [dict get $request queryString]] 2048]
         dict for {key value} $fields {
             if {![dict exists $defaults $key]} {::ttrek::web::user::fail 400 "Unknown query parameter."}
@@ -20,12 +20,12 @@ proc ::ttrek::web::forum::index {config request context params} {
         set page [page_rows $config web_forum_topics [public_filter [dict get $config -store]] [dict get $query page] 0 $sort]
         dict set page sort $sort
         render $config index $current {} $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::post_form {config action current request context} {
     if {$current eq {}} {::ttrek::web::user::fail 401 "Sign in to post."}
     set store [dict get $config -store]
-    set form [::ttrek::web::user::form $request [::ttrek::web::user::property $store form_max_bytes]]
+    set form [::ttrek::web::core::form $request [::ttrek::web::user::property $store form_max_bytes]]
     if {![dict exists $form csrf] || ![::ttrek::web::user::csrf [dict get $config -user] verify $request $context [dict get $form csrf]]} {
         ::ttrek::web::user::fail 403 "Invalid CSRF token."
     }
@@ -62,7 +62,7 @@ proc ::ttrek::web::forum::new {config request context params} {
         }
         if {$current eq {}} {return [redirect [dict get $auth -prefix]/login]}
         render $config new $current {} {} $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::topic {config request context params} {
     try {
@@ -95,7 +95,7 @@ proc ::ttrek::web::forum::topic {config request context params} {
         set query [query $request {page 1}]
         set page [page_rows $config web_forum_replies [reply_filter $config $current $id] [dict get $query page] 1]
         render $config topic $current $topic $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::profile {config request context params} {
     try {
@@ -108,7 +108,7 @@ proc ::ttrek::web::forum::profile {config request context params} {
         set page [page_rows $config web_forum_topics $filter [dict get $query page]]
         dict set page profile_id $uid
         render $config profile $current {} $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::queue {config request context params} {
     try {
@@ -123,7 +123,7 @@ proc ::ttrek::web::forum::queue {config request context params} {
         dict set page kind $kind
         dict set page state $state
         render $config queue $current {} $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::history {config request context params} {
     try {
@@ -138,7 +138,7 @@ proc ::ttrek::web::forum::history {config request context params} {
         set page [page_rows $config web_forum_moderation [predicate [dict get $config -store] $where] [dict get $query page]]
         dict set page topic_filter [dict get $query topic]
         render $config history $current {} $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 # GET shows a confirmation form. Only a CSRF-protected POST changes state.
 proc ::ttrek::web::forum::moderate {config request context params} {
@@ -182,7 +182,7 @@ proc ::ttrek::web::forum::moderate {config request context params} {
         }
         set page [dict create items [list $row] action $action kind $kind page 1 pages 1 total 1]
         render $config moderate $current {} $page $request $context
-    } trap {WEB USER} {message opts} {request_error $message $opts}
+    } trap {WEB CORE} {message opts} - trap {WEB USER} {message opts} {request_error $message $opts}
 }
 proc ::ttrek::web::forum::moderation_state {row} {
     set state [dict create status [dict get $row status] hidden [dict get $row hidden]]

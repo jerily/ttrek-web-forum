@@ -7,7 +7,7 @@ proc ::ttrek::web::forum::request_operations {settings} {
     }
     dict set overrides {$.new.requestBody.content['application/x-www-form-urlencoded'].schema.properties.title} \
         [dict create maxLength [dict get $settings title_max_length]]
-    ::ttrek::web::user::read_operations [file join $root assets operations.json] $overrides
+    ::ttrek::web::core::read_operations [file join $root assets operations.json] $overrides
 }
 # Forum record IDs include their resource type, in both paths and query filters.
 proc ::ttrek::web::forum::validate_record_id {kind id} {
