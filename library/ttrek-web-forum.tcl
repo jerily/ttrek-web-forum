@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MIT.
 
 # Load the forum package and its storage dependencies.
-package require -exact ttrek-web-forum::manifest 1.1.1
+package require -exact ttrek-web-forum::manifest 1.1.2
 package require tpersist
-package require ttrek-web-user
+package require ttrek-web-user 2.0.0
 package require ksuid
 package require cmark_gfm
 package require topenapi
@@ -75,14 +75,14 @@ proc ::ttrek::web::forum::mount {router args} {
 
 # Send the browser to the canonical topic URL after a successful write.
 proc ::ttrek::web::forum::redirect {location} {
-    set result [::ttrek::web::user::response 303 {}]
+    set result [::ttrek::web::core::response 303 {}]
     dict set result headers location $location
     return $result
 }
 
 # Expose expected validation errors without catching unexpected failures.
 proc ::ttrek::web::forum::request_error {message opts} {
-    ::ttrek::web::user::response [lindex [dict get $opts -errorcode] 2] $message {text/plain; charset=utf-8}
+    ::ttrek::web::core::response [lindex [dict get $opts -errorcode] 2] $message {text/plain; charset=utf-8}
 }
 
 # Format stored Unix seconds in UTC, independent of the server's timezone.
@@ -106,13 +106,13 @@ proc ::ttrek::web::forum::asset {request context params} {
     variable root
     set name [dict get $params asset]
     set types {forum.css text/css editor.css text/css markdown-editor.bundle.js text/javascript}
-    if {![dict exists $types $name]} {return [::ttrek::web::user::response 404 {Asset not found.} text/plain]}
-    set result [::ttrek::web::user::response 200 [::ttrek::web::user::read_text [file join $root assets $name]] "[dict get $types $name]; charset=utf-8"]
+    if {![dict exists $types $name]} {return [::ttrek::web::core::response 404 {Asset not found.} text/plain]}
+    set result [::ttrek::web::core::response 200 [::ttrek::web::core::read_text [file join $root assets $name]] "[dict get $types $name]; charset=utf-8"]
     dict set result headers cache-control {public, max-age=3600}
     return $result
 }
 foreach module {storage http render} {source [file join $::ttrek::web::forum::root library $module.tcl]}
-package provide ttrek-web-forum 1.1.1
+package provide ttrek-web-forum 1.1.2
 
 # Prepare the exact host/package composition without opening storage or mounting
 # routes. Production hosts may skip validation after checking their artifact.
@@ -126,7 +126,7 @@ proc ::ttrek::web::forum::prepare_templates {{settings {}}} {
     foreach filename [lsort [glob -directory [file join $root assets forum] *.html.jinja]] {
         lappend names forum/[file tail $filename]
     }
-    foreach name $names {dict set templates $name [::ttrek::web::user::read_text [file join $root assets $name]]}
+    foreach name $names {dict set templates $name [::ttrek::web::core::read_text [file join $root assets $name]]}
     if {[dict get $settings validate_templates]} {
         dict for {name text} $templates {::jinja2::validate $text -templates $templates -path $name}
     }

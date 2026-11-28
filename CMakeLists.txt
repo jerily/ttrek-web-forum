@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ttrek-web-forum VERSION 1.1.1 LANGUAGES NONE)
+project(ttrek-web-forum VERSION 1.1.2 LANGUAGES NONE)
 set(PACKAGE_DIR "lib/ttrek-web-forum${PROJECT_VERSION}")
 install(FILES pkgIndex.tcl app.json readme.md MOUNTING.md LICENSE DESTINATION "${PACKAGE_DIR}")
 install(DIRECTORY library sql assets frontend DESTINATION "${PACKAGE_DIR}")
