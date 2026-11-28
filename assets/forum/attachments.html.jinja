@@ -1,0 +1,7 @@
+{% if attachments %}
+<ul aria-label="Attachments">
+  {% for file in attachments %}
+  <li><a href="{{ file.url }}">{% if file.image %}<img src="{{ file.url }}" alt="{{ file.filename }}" loading="lazy">{% else %}{{ file.filename }}{% endif %}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}

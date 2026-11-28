@@ -22,7 +22,10 @@
       }
     }
   },
-  "inputs": {},
+  "inputs": {
+    "settings.allow_post_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when starting a topic."},
+    "settings.allow_reply_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when replying to a topic."}
+  },
   "router": {
     "engine": "tpathexp",
     "strict": true

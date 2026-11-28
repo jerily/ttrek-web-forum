@@ -10,7 +10,9 @@ why. Permission checks and CSRF protection apply on the server.
 
 Bodies are Markdown, rendered with raw HTML and unsafe links disabled. The forum
 includes a visual/source editor and responsive styling that also works inside a
-host's shared layout.
+host's shared layout. Sites can enable a file picker for new topics and replies
+independently with `allow_post_files` and `allow_reply_files`. Both default to
+false. See [File attachments](MOUNTING.md#file-attachments) for the mount setup.
 
 The installed manifest exports `forum/recent_discussions` for use with
 `ttrek-web-widgets`. A page can select `{forum/recent_discussions {limit 5}}`.
