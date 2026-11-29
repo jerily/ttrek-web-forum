@@ -2,6 +2,11 @@
   "format": "ttrek-web-app/1",
   "package": "ttrek-web-forum",
   "summary": "Mount discussions and moderation.",
+  "safeInterp": {
+    "command": "forum",
+    "target": "::ttrek::web::forum::safe_interp_forum",
+    "binding": "instances"
+  },
   "mount": {
     "command": "::ttrek::web::forum::mount",
     "prefix": {
