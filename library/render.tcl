@@ -12,10 +12,14 @@ proc ::ttrek::web::forum::recent_discussions_fields {config rows} {
 
 proc ::ttrek::web::forum::render_body {config markdown} {
     set callback [dict get $config -config render_markdown]
-    if {$callback eq {}} {return [::cmark_gfm::render_gfm_html $markdown]}
-    try {{*}$callback $markdown} trap {WEB CONTENT} {message options} {
-        ::ttrek::web::user::fail [lindex [dict get $options -errorcode] 2] $message
+    set images [dict get $config -config forum_allow_images]
+    if {$callback ne {}} {
+        try {set html [{*}$callback $markdown]} trap {WEB CONTENT} {message options} {
+            ::ttrek::web::user::fail [lindex [dict get $options -errorcode] 2] $message
+        }
+        if {$images} {return $html}
     }
+    return [::cmark_gfm::render_gfm_html $markdown -images [expr {$images ? "on" : "off"}]]
 }
 
 proc ::ttrek::web::forum::action_links {config kind row moderator} {
@@ -160,7 +164,8 @@ proc ::ttrek::web::forum::render {config view current topic page request context
     dict set typed topic_hidden [list BOOL [expr {$topic ne {} && [dict get $topic hidden]}]]
     dict set typed topic_locked [list BOOL [expr {$topic ne {} && [dict get $topic locked]}]]
     dict set typed can_reply [list BOOL $open]
-    dict set typed editing [list BOOL $editing]
+    dict set typed editing [list BOOL [expr {$editing && [dict get $config -config forum_include_editor]}]]
+    dict set typed allow_images [list BOOL [dict get $config -config forum_allow_images]]
 
     set body [render_template $config forum.html.jinja \
         [::tjson::typed_to_json [list M $typed]]]

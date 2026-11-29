@@ -3,11 +3,11 @@
 # SPDX-License-Identifier: MIT.
 
 # Load the forum package and its storage dependencies.
-package require -exact ttrek-web-forum::manifest 1.1.3
+package require -exact ttrek-web-forum::manifest 1.2.0
 package require tpersist
 package require ttrek-web-user 2.0.1
 package require ksuid
-package require cmark_gfm
+package require cmark_gfm 0.1.1
 package require topenapi
 namespace eval ::ttrek::web::forum {
     variable root [file dirname [file dirname [info script]]]
@@ -30,22 +30,24 @@ proc ::ttrek::web::forum::prepare_mount {args} {
     # reserved option without retaining unused values in route command prefixes.
     dict size [dict get $config -secret_config]
     dict unset config -secret_config
-    set settings [::ttrek::web::core::options {
+    set files [dict get $config -files]
+    set defaults {
         prefix /forum title Forum master_template {} templates {} template_renderer {} properties {} widgets {} render_markdown {} assets_url {}
         page_size 20 body_max_length 10000 title_max_length 160 post_limit 30 moderation false posting_captcha false validate_templates true
-        allow_post_files false allow_reply_files false
-    } {*}[dict get $config -config]]
+        forum_allow_images true forum_include_editor true
+    }
+    foreach key {allow_post_files allow_reply_files} {dict set defaults $key [expr {$files ne {}}]}
+    set settings [::ttrek::web::core::options $defaults {*}[dict get $config -config]]
     if {[dict get $config -store] eq {} || [dict get $config -user] eq {}} {error "-store and -user are required"}
     if {[dict get $config -prefix] eq {}} {dict set config -prefix [dict get $settings prefix]}
     foreach key {page_size body_max_length title_max_length post_limit} {
         if {![string is integer -strict [dict get $settings $key]] || [dict get $settings $key] < 1} {error "$key must be a positive integer"}
     }
     if {[dict get $settings page_size] > 100} {error "page_size must be at most 100"}
-    foreach key {moderation posting_captcha allow_post_files allow_reply_files} {
+    foreach key {forum_allow_images forum_include_editor moderation posting_captcha allow_post_files allow_reply_files} {
         if {![string is boolean -strict [dict get $settings $key]]} {error "$key must be a boolean"}
         dict set settings $key [expr {!![dict get $settings $key]}]
     }
-    set files [dict get $config -files]
     if {$files ne {}} {
         package require ttrek-web-files
         if {[dict get $files -store -connection] ne [dict get $config -store -connection] ||
@@ -123,7 +125,7 @@ proc ::ttrek::web::forum::asset {request context params} {
     return $result
 }
 foreach module {storage attachments http render} {source [file join $::ttrek::web::forum::root library $module.tcl]}
-package provide ttrek-web-forum 1.1.3
+package provide ttrek-web-forum 1.2.0
 
 # Prepare the exact host/package composition without opening storage or mounting
 # routes. Production hosts may skip validation after checking their artifact.
@@ -134,10 +136,10 @@ proc ::ttrek::web::forum::prepare_templates {{settings {}}} {
     if {![string is boolean -strict [dict get $settings validate_templates]]} {error "validate_templates must be a boolean"}
     set templates {}
     set names {page.html.jinja forum.html.jinja}
-    foreach filename [lsort [glob -directory [file join $root assets forum] *.html.jinja]] {
+    foreach filename [lsort [glob -directory [file join $root templates forum] *.html.jinja]] {
         lappend names forum/[file tail $filename]
     }
-    foreach name $names {dict set templates $name [::ttrek::web::core::read_text [file join $root assets $name]]}
+    foreach name $names {dict set templates $name [::ttrek::web::core::read_text [file join $root templates $name]]}
     if {[dict get $settings validate_templates]} {
         dict for {name text} $templates {::jinja2::validate $text -templates $templates -path $name}
     }

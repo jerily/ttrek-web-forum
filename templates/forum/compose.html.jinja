@@ -1,8 +1,8 @@
     {% if signed_in and can_reply %}
     <form class="forum-compose" method="post" action="{{ action_url }}"><input type="hidden" name="csrf" value="{{ csrf }}">
       {% if view == "new" %}<label for="forum-title">Title</label><input id="forum-title" name="title" maxlength="{{ title_max_length }}" required>{% else %}<h2>Add your reply</h2>{% endif %}
-      <label for="forum-message">Your message</label><textarea id="forum-message" name="body" rows="8" maxlength="{{ body_max_length }}" data-markdown-editor required></textarea>
-      {% if attachment_picker %}
+      <label for="forum-message">Your message</label><textarea id="forum-message" name="body" rows="8" maxlength="{{ body_max_length }}"{% if editing %} data-markdown-editor{% endif %} required></textarea>
+      {% if attachment_picker and editing and allow_images %}
       <dialog data-attachment-image-dialog aria-label="Attachment image">
         <label>Image attachment<select></select></label>
         <p data-image-empty>Select or upload an image under “Add files” first.</p>
@@ -13,9 +13,9 @@
           <button type="button" data-image-cancel>Cancel</button>
         </div>
       </dialog>
-      {{ attachment_picker|safe }}
       <p data-image-feedback tabindex="-1" role="alert" hidden>An image in the text is no longer selected as an attachment. Keep the attachment or remove the image from the text before posting.</p>
       {% endif %}
+      {% if attachment_picker %}{{ attachment_picker|safe }}{% endif %}
       {% include "forum/captcha.html.jinja" %}
       {% if moderation %}<p class="forum-help">A moderator will review your post before it appears publicly.</p>{% endif %}
       <button class="forum-button" type="submit">{% if moderation %}Submit for review{% else %}Post{% endif %}</button>

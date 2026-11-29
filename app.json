@@ -14,7 +14,12 @@
       "default": "/forum",
       "allowRoot": false
     },
-    "docs": "MOUNTING.md"
+    "docs": "MOUNTING.md",
+    "editor": {
+      "fileInputs": ["forum_allow_images", "allow_post_files", "allow_reply_files"],
+      "layoutInput": "forum_master_template",
+      "templates": "::ttrek::web::forum::prepare_templates"
+    }
   },
   "widgets": {
     "namespace": "forum",
@@ -35,8 +40,11 @@
     "settings.title_max_length": {"type": "integer", "default": 160, "minimum": 1, "summary": "Maximum number of characters in a topic title."},
     "settings.body_max_length": {"type": "integer", "default": 10000, "minimum": 1, "summary": "Maximum number of characters in a topic or reply body."},
     "settings.post_limit": {"type": "integer", "default": 30, "minimum": 1, "summary": "Maximum posting attempts per account per throttle window."},
-    "settings.allow_post_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when starting a topic."},
-    "settings.allow_reply_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when replying to a topic."}
+    "settings.allow_post_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when starting a topic. Enabled by default with a bound file library."},
+    "settings.allow_reply_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when replying to a topic. Enabled by default with a bound file library."},
+    "settings.forum_allow_images": {"type": "boolean", "default": true, "summary": "Display inline Markdown and attachment images. For hosted uploads mount a files library directly under the forum."},
+    "settings.forum_include_editor": {"type": "boolean", "default": true, "summary": "Load the visual Markdown editor on writing forms. Disable for a plain Markdown textarea."},
+    "settings.forum_master_template": {"type": "string", "default": "", "summary": "Name of the project master layout under templates/. Include a body block."}
   },
   "router": {
     "engine": "tpathexp",

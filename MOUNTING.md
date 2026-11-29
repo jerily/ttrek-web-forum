@@ -98,8 +98,8 @@ to `ttrek-web-user`; see its [mounting guide](../ttrek-web-user/MOUNTING.md).
 
 ## File attachments
 
-Set `allow_post_files` to enable attachments on new topics and
-`allow_reply_files` to enable them on replies. Both default to false. Each
+A bound file library enables attachments on both new topics and replies. Set
+`allow_post_files=false` or `allow_reply_files=false` to disable a form’s picker. Each
 enabled form lets a signed-in member upload or select up to 16 files from their
 library. Members can remove a selection before submitting the form. The files
 mount controls the accepted file types and upload size.
@@ -126,6 +126,12 @@ through their library. Other readers need access to the topic and, for a reply
 attachment, the reply itself. Moderators can inspect files in the review queue.
 Turning a setting off prevents new attachments on that form. Keep the files
 mount bound to continue serving existing attachments.
+
+## Editor configuration
+
+Set `forum_include_editor=false` in `-config` to use a plain Markdown textarea on writing forms. The rich editor defaults to enabled. A configured picker works in either mode. Set `forum_allow_images=false` to suppress inline Markdown images and display attached images as download links. The built-in renderer applies that image policy. A supplied Markdown callback still validates the submission.
+
+In hosted apps, `[settings]` accepts those same switches. `forum_master_template` names a file under the project’s `templates/` directory. A native Tcl mount takes the master’s Jinja source in `master_template`. Keep the `body` block and load editor assets only when `editing` is true. With `forum_allow_images=false`, attachments appear as download links.
 
 ## Visual Markdown editor
 
@@ -249,7 +255,7 @@ activity columns/indexes without changing stored message bodies; existing
 content defaults to published and visible. Neither mounting nor requests create
 schema. Activity is maintained in posting/moderation transactions.
 
-The main `forum.html.jinja` template composes literal includes from `assets/forum/`.
+The main `forum.html.jinja` template composes literal includes from `templates/forum/`.
 Hosts can override individual entries such as `forum/posts.html.jinja` or
 `forum/compose.html.jinja` through the mount's `templates` dictionary. All bundled
 partials and overrides are validated together before routes are registered.

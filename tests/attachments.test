@@ -32,7 +32,9 @@ test attachment-switches {topic and reply permissions control both the picker an
     set result {}
     set id [::attachmenttest::pdf member]
     set topic [::modtest::topic]
-    foreach {prefix settings} {/forum {} /posts {allow_post_files true} /replies {allow_reply_files true}} {
+    foreach {prefix settings} {
+        /forum {} /both {} /posts {allow_reply_files false} /replies {allow_post_files false}
+    } {
         if {$prefix ne "/forum"} {::attachmenttest::mount $prefix $settings}
         foreach {path form} [list $prefix/new {body Text title Topic} $prefix/topic/$topic {body Text}] {
             set body [dict get [::modtest::call member GET $path] body]
@@ -41,7 +43,7 @@ test attachment-switches {topic and reply permissions control both the picker an
         }
     }
     set result
-} -cleanup ::attachmenttest::cleanup -result {0 0 400 0 0 400 1 1 303 0 0 400 0 0 400 1 1 303}
+} -cleanup ::attachmenttest::cleanup -result {0 0 400 0 0 400 1 1 303 1 1 303 1 1 303 0 0 400 0 0 400 1 1 303}
 
 test attachment-posting {a foreign selection rolls back the post and valid files render on their own posts} \
         -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
