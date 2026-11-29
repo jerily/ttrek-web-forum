@@ -23,6 +23,13 @@
     }
   },
   "inputs": {
+    "settings.title": {"type": "string", "default": "Forum", "summary": "Display name for the forum."},
+    "settings.moderation": {"type": "boolean", "default": false, "summary": "Hold new topics and replies for moderator approval before publishing them."},
+    "settings.posting_captcha": {"type": "boolean", "default": false, "summary": "Require a CAPTCHA when submitting a new topic or reply. Requires tcaptcha."},
+    "settings.page_size": {"type": "integer", "default": 20, "minimum": 1, "maximum": 100, "summary": "Number of items to show per page."},
+    "settings.title_max_length": {"type": "integer", "default": 160, "minimum": 1, "summary": "Maximum number of characters in a topic title."},
+    "settings.body_max_length": {"type": "integer", "default": 10000, "minimum": 1, "summary": "Maximum number of characters in a topic or reply body."},
+    "settings.post_limit": {"type": "integer", "default": 30, "minimum": 1, "summary": "Maximum posting attempts per account per throttle window."},
     "settings.allow_post_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when starting a topic."},
     "settings.allow_reply_files": {"type": "boolean", "default": false, "summary": "Allow file attachments when replying to a topic."}
   },
