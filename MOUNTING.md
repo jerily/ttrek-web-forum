@@ -140,6 +140,8 @@ or blog mount is required. A custom master uses `editing` (boolean) and `assets`
 {% endif %}
 ```
 
+Use **Insert table** in topics and replies to edit GFM tables. When attachments are enabled for the form, **Insert attachment image** embeds an image selected under **Add files**. Click the image to edit its alt text or remove it.
+
 Keep the master block `{% block body %}` and textarea name `body`. The editor
 submits Markdown through the ordinary form with its CSRF field. Server checks
 apply even if browser validation is bypassed. Existing plain-text bodies need no

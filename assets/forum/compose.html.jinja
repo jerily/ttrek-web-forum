@@ -3,7 +3,18 @@
       {% if view == "new" %}<label for="forum-title">Title</label><input id="forum-title" name="title" maxlength="{{ title_max_length }}" required>{% else %}<h2>Add your reply</h2>{% endif %}
       <label for="forum-message">Your message</label><textarea id="forum-message" name="body" rows="8" maxlength="{{ body_max_length }}" data-markdown-editor required></textarea>
       {% if attachment_picker %}
-      {{ attachment_picker | safe }}
+      <dialog data-attachment-image-dialog aria-label="Attachment image">
+        <label>Image attachment<select></select></label>
+        <p data-image-empty>Select or upload an image under “Add files” first.</p>
+        <label>Alt text<input type="text"></label>
+        <div class="forum-actions">
+          <button type="button" data-image-apply>Apply image</button>
+          <button type="button" data-image-remove>Remove image</button>
+          <button type="button" data-image-cancel>Cancel</button>
+        </div>
+      </dialog>
+      {{ attachment_picker|safe }}
+      <p data-image-feedback tabindex="-1" role="alert" hidden>An image in the text is no longer selected as an attachment. Keep the attachment or remove the image from the text before posting.</p>
       {% endif %}
       {% include "forum/captcha.html.jinja" %}
       {% if moderation %}<p class="forum-help">A moderator will review your post before it appears publicly.</p>{% endif %}
