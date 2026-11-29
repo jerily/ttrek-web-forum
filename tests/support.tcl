@@ -11,7 +11,7 @@ proc ::modtest::setup {{settings {}}} {
     variable store [::ttrek::web::user::create -connection $db -config [dict create db_dialect sqlite require_https_origin false secure_cookies false require_email_delivery false aws_email_enabled false tenant forum-tests aead [lindex $handles 0] mac [lindex $handles 1] email_hash_salt test-salt challenge_limit 100]]
     variable router [::tpathexp::router]
     variable auth [::ttrek::web::user::mount $router -store $store -config {origin http://localhost:8080}]
-    ::ttrek::web::forum::mount $router -store $store -user $auth -config [dict merge {page_size 2 post_limit 100} $settings]
+    variable forum [::ttrek::web::forum::mount $router -store $store -user $auth -config [dict merge {page_size 2 post_limit 100} $settings]]
     variable users {}
     foreach name {member moderator outsider} {
         set uid user_[ksuid::generate_ksuid]

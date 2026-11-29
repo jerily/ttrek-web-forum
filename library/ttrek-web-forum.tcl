@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MIT.
 
 # Load the forum package and its storage dependencies.
-package require -exact ttrek-web-forum::manifest 1.1.2
+package require -exact ttrek-web-forum::manifest 1.1.3
 package require tpersist
-package require ttrek-web-user 2.0.0
+package require ttrek-web-user 2.0.1
 package require ksuid
 package require cmark_gfm
 package require topenapi
@@ -123,7 +123,7 @@ proc ::ttrek::web::forum::asset {request context params} {
     return $result
 }
 foreach module {storage attachments http render} {source [file join $::ttrek::web::forum::root library $module.tcl]}
-package provide ttrek-web-forum 1.1.2
+package provide ttrek-web-forum 1.1.3
 
 # Prepare the exact host/package composition without opening storage or mounting
 # routes. Production hosts may skip validation after checking their artifact.

@@ -1,4 +1,23 @@
 source [file join [file dirname [info script]] support.tcl]
+test forum-safe-operations {the child command posts, replies, and applies native CSRF and visibility checks} -setup ::modtest::setup -body {
+    package require ttrek-web-forum::handler
+    set user [dict get $::modtest::users member]
+    set request [dict create method POST headers [dict create cookie [dict get $user cookie]]]
+    set service [list ::ttrek::web::forum::member_forum $::modtest::forum $request {addr test} true]
+    set child [interp create -safe]
+    try {
+        interp alias $child forum {} ::ttrek::web::forum::safe_interp_forum /forum [dict get $user id] [dict create default $service]
+        set token [dict get $user csrf]
+        set url [interp eval $child [list forum create_topic [dict create csrf $token title Example body Opening]]]
+        set id [lindex [split $url /] end]
+        interp eval $child [list forum reply $id [dict create csrf $token body Reply]]
+        catch {interp eval $child [list forum reply $id {body Invalid csrf invalid}]} msg opts
+        set topic [interp eval $child [list forum topic $id]]
+        set replies [interp eval $child [list forum replies $id]]
+        list [dict get $topic title] [llength [interp eval $child {forum topics}]] [dict get [lindex $replies 0] body] [dict get $opts -errorcode]
+    } finally {interp delete $child}
+} -cleanup ::modtest::cleanup -result {Example 1 Reply {TTREK DATA 403}}
+
 test moderation-1 {approval gates public topics/replies and only authorized users see the queue} -setup {::modtest::setup {moderation true}} -body {
     set response [::modtest::call member POST /forum/new {title {Awaiting approval} body {Hello everyone}}]
     set path [dict get $response headers location]

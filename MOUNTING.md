@@ -270,3 +270,7 @@ The mount also accepts `-secret_config dictionary`, consistent with `ttrek-web-u
 It is reserved and currently unused here. Its dictionary shape is checked, then
 its contents are discarded rather than captured in routes or returned settings.
 Existing account-store or middleware credential handling is unchanged.
+
+## Generated app handlers
+
+Read the package’s command signatures, permissions, and examples in the [handler command reference](docs/ttrek-web-forum.md).
