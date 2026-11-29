@@ -36,12 +36,12 @@ test attachment-switches {topic and reply permissions control both the picker an
         if {$prefix ne "/forum"} {::attachmenttest::mount $prefix $settings}
         foreach {path form} [list $prefix/new {body Text title Topic} $prefix/topic/$topic {body Text}] {
             set body [dict get [::modtest::call member GET $path] body]
-            lappend result [string match {*data-files-picker*} $body] \
+            lappend result [string match {*data-files-picker*} $body] [string match {*data-attachment-image-dialog*} $body] \
                 [dict get [::modtest::call member POST $path [dict merge $form [dict create attachment $id]]] statusCode]
         }
     }
     set result
-} -cleanup ::attachmenttest::cleanup -result {0 400 0 400 1 303 0 400 0 400 1 303}
+} -cleanup ::attachmenttest::cleanup -result {0 0 400 0 0 400 1 1 303 0 0 400 0 0 400 1 1 303}
 
 test attachment-posting {a foreign selection rolls back the post and valid files render on their own posts} \
         -constraints attachmentLibrary -setup ::attachmenttest::setup -body {

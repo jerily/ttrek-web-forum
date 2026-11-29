@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "rollup --config rollup.config.mjs"
+    "build": "rollup --config rollup.config.mjs",
+    "test": "node --test tests/markdown-editor.test.js"
   },
   "dependencies": {
     "@lexical/history": "0.43.0",
@@ -14,6 +15,7 @@
     "@lexical/markdown": "0.43.0",
     "@lexical/rich-text": "0.43.0",
     "@lexical/selection": "0.43.0",
+    "@lexical/table": "0.43.0",
     "@lexical/utils": "0.43.0",
     "heroicons": "2.2.0",
     "lexical": "0.43.0"
