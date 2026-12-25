@@ -1,0 +1,108 @@
+source [file join [file dirname [info script]] support.tcl]
+testConstraint attachmentLibrary [expr {[llength [package versions ttrek-web-files]] > 0}]
+namespace eval ::attachmenttest {}
+
+proc ::attachmenttest::setup {} {
+    ::modtest::setup
+    package require ttrek-web-files
+    ::ttrek::web::files::initdb $::modtest::db
+    variable store [::ttrek::web::files::create -storage-id forum-files -connection $::modtest::db -scope forum -bucket test \
+        -data-directory [::tcltest::makeDirectory forum-files]]
+    variable library [dict get [::ttrek::web::files::mount $::modtest::router [dict create prefix /library options [dict create -store $store -user $::modtest::auth \
+        -read-authorize [list ::ttrek::web::forum::visible_file $::modtest::auth $store]]]] service]
+}
+
+proc ::attachmenttest::mount {prefix settings} {
+    dict get [::ttrek::web::forum::mount $::modtest::router [dict create prefix $prefix options [dict create -store $::modtest::store -user $::modtest::auth \
+        -files $::attachmenttest::library -config $settings]]] service
+}
+
+proc ::attachmenttest::cleanup {} {
+    ::modtest::cleanup
+    ::tcltest::removeDirectory forum-files
+}
+
+proc ::attachmenttest::pdf {who {suffix {}}} {
+    dict get [::ttrek::web::files::accept $::attachmenttest::store [dict get $::modtest::users $who id] \
+        {notes & links.pdf} application/pdf "%PDF-1.7$suffix"] id
+}
+
+test attachment-switches {topic and reply permissions control both the picker and submitted IDs} \
+        -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
+    set result {}
+    set id [::attachmenttest::pdf member]
+    set topic [::modtest::topic]
+    foreach {prefix settings} {
+        /forum {} /both {} /posts {allow_reply_files false} /replies {allow_post_files false}
+    } {
+        if {$prefix ne "/forum"} {::attachmenttest::mount $prefix $settings}
+        foreach {path form} [list $prefix/new {body Text title Topic} $prefix/topic/$topic {body Text}] {
+            set body [dict get [::modtest::call member GET $path] body]
+            lappend result [string match {*data-files-picker*} $body] [string match {*data-files-image-picker*} $body] \
+                [dict get [::modtest::call member POST $path [dict merge $form [dict create attachment $id]]] statusCode]
+        }
+    }
+    set result
+} -cleanup ::attachmenttest::cleanup -result {0 0 400 0 0 400 1 1 303 1 1 303 1 1 303 0 0 400 0 0 400 1 1 303}
+
+test attachment-posting {a foreign selection rolls back the post and valid files render on their own posts} \
+        -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
+    ::attachmenttest::mount /board {allow_post_files true allow_reply_files true}
+    set mine [::attachmenttest::pdf member]
+    set other [::attachmenttest::pdf outsider]
+    set png [binary decode base64 {iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+QAAAABJRU5ErkJggg==}]
+    set photo [dict get [::ttrek::web::files::accept $::attachmenttest::store [dict get $::modtest::users member id] \
+        photo.png image/png $png] id]
+    set invalid [::modtest::call member POST /board/new [list title Uncommitted body Text attachment $mine,$other]]
+    set linksAfterFailure [::ttrek::web::files::targets $::attachmenttest::store $mine]
+    set index [dict get [::modtest::call {} GET /board] body]
+    set url /library/read/$photo
+    set markdown "A diagram: !\[Diagram\]($url)"
+    set path [dict get [::modtest::call member POST /board/new [list title Topic body $markdown attachment $mine,$photo]] headers location]
+    set badReply [::modtest::call member POST $path [list body Uncommitted attachment $photo,$other]]
+    set malformed [::modtest::call member POST $path {body Invalid attachment bad}]
+    set reply [::modtest::call member POST $path [list body Photo attachment $photo,$mine]]
+    set body [dict get [::modtest::call {} GET $path] body]
+    list $linksAfterFailure [dict get $invalid statusCode] [string match *Uncommitted* $index] [dict get $badReply statusCode] \
+        [dict get $malformed statusCode] [dict get $reply statusCode] [string match *Uncommitted* $body] \
+        [string match "*<summary*Attachments*</details>*<img src=\"$url\"*</article>*<summary*Attachments*</details>*<p>Photo</p>*" $body] \
+        [regexp -all "<img src=\"$url\"" $body] [regexp -all "href=\"$url\"" $body] \
+        [regexp -all "/library/read/$mine" $body] [dict get [::modtest::call {} GET /library/read/$other] statusCode]
+} -cleanup ::attachmenttest::cleanup -result {{} 404 0 404 400 303 0 1 1 2 2 404}
+
+test attachment-limit {sixteen selections fit and the seventeenth is rejected} \
+        -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
+    ::attachmenttest::mount /board {allow_post_files true}
+    set files {}
+    for {set i 0} {$i < 16} {incr i} {lappend files [::attachmenttest::pdf member $i]}
+    set form [list title Topic body Text attachment [join $files ,]]
+    set ok [::modtest::call member POST /board/new $form]
+    set topic [file tail [dict get $ok headers location]]
+    lappend files [::attachmenttest::pdf member 16]
+    dict set form attachment [join $files ,]
+    list [llength [::ttrek::web::files::attachments $::attachmenttest::store $topic]] \
+        [dict get [::modtest::call member POST /board/new $form] statusCode]
+} -cleanup ::attachmenttest::cleanup -result {16 400}
+
+test attachment-visibility {moderating a reply or its parent changes direct file access} \
+        -constraints attachmentLibrary -setup ::attachmenttest::setup -body {
+    ::attachmenttest::mount /board {allow_reply_files true moderation true}
+    set topic [::modtest::topic]
+    set file [::attachmenttest::pdf member]
+    set read /library/read/$file
+    set reply [::modtest::call member POST /board/topic/$topic [list body Pending attachment $file]]
+    set id [lindex [split [dict get $reply headers location] #] end]
+    set result {}
+    foreach path [list /board/moderation?kind=replies /board/moderate/replies/$id/approve] {
+        set body [dict get [::modtest::call moderator GET $path] body]
+        lappend result [string match "*<summary*Attachments (1)*href=\"$read\"*</details>*<p>Pending</p>*" $body]
+    }
+    foreach who {outsider moderator} {lappend result [dict get [::modtest::call $who GET $read] statusCode]}
+    foreach {kind target action} [list replies $id approve topics $topic hide topics $topic restore replies $id hide] {
+        ::modtest::action $kind $target $action
+        lappend result [dict get [::modtest::call {} GET $read] statusCode]
+    }
+    set result
+} -cleanup ::attachmenttest::cleanup -result {1 1 404 200 200 404 200 404}
+
+cleanupTests

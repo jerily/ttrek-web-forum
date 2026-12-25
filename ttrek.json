@@ -1,0 +1,39 @@
+{
+  "name": "ttrek-web-forum",
+  "license": "BSD-3-Clause",
+  "version": "2.0.2",
+  "scripts": {},
+  "dependencies": {
+    "ttrek-web-components": "^0.1.18",
+    "ttrek-web-i18n": "^0.2.1",
+    "ttrek-web-core": "^0.3.3",
+    "tpersist": "^0.1.14",
+    "tcl": ">=9.1.0,<10.0.0",
+    "ttrek-web-user": "^3.0.5",
+    "ksuid-tcl": "^1.0.5",
+    "cmark-gfm-tcl": "^0.1.2",
+    "topenapi": "^0.2.0",
+    "tcaptcha": "^1.0.0"
+  },
+  "devDependencies": {},
+  "build": {
+    "default": [
+      {
+        "cmd": "cd"
+      },
+      {
+        "cmd": "cmake_config",
+        "options": [
+          {
+            "name": "BUILD_TESTING",
+            "value": "OFF"
+          }
+        ]
+      },
+      {
+        "cmd": "cmake_install",
+        "config": "Release"
+      }
+    ]
+  }
+}

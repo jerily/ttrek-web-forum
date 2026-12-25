@@ -1,0 +1,4 @@
+{% include "widgets.jinja" %}  <nav class="forum-nav" aria-label="{{ widget("forum_ui:forum_navigation") }}">
+    <a href="{{ prefix }}">{{ widget("forum_ui:all_discussions") }}</a>
+    {% if can_moderate %}<a href="{{ prefix }}/moderation">{{ widget("forum_ui:pending_moderation") }}</a><a href="{{ prefix }}/moderation?state=hidden">{{ widget("forum_ui:hidden_posts") }}</a><a href="{{ prefix }}/moderation/history">{{ widget("forum_ui:moderation_history") }}</a>{% endif %}
+  </nav>

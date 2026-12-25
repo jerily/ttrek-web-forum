@@ -1,0 +1,11 @@
+{% include "widgets.jinja" %}  <article class="forum-post forum-topic">
+    <h1>{{ topic_title }}</h1>
+    <p class="forum-meta"><a href="{{ topic_profile_url }}">{% if widget(topic_profile_slot) %}{{ widget(topic_profile_slot) }}{% else %}{{ widget("forum_ui:member") }}{% endif %}</a><span aria-hidden="true">·</span><time datetime="{{ topic_created_at_datetime }}">{{ topic_created_at_label }}</time></p>
+    {% if topic_hidden %}<p class="forum-notice">{{ widget("forum_ui:this_discussion_is_hidden_from_public_view") }}</p>{% endif %}
+    {% if topic_status == "pending" %}<p class="forum-notice">{{ widget("forum_ui:waiting_for_moderator_approval_this_discussion_is_not_public") }}</p>{% elif topic_status == "rejected" %}<p class="forum-notice">{{ widget("forum_ui:this_submission_was_not_approved") }}</p>{% endif %}
+    {% if topic_locked %}<p class="forum-notice">{{ widget("forum_ui:this_discussion_is_locked_new_replies_are_closed") }}</p>{% endif %}
+    {% set attachments = topic_attachments %}{% include "forum/attachments.html.jinja" %}
+    <div class="post-body markdown">{{ topic_html | safe }}</div>
+    {% if can_moderate %}<nav class="forum-actions" aria-label="{{ widget("forum_ui:moderate_discussion") }}">{% for action in topic_actions %}<a href="{{ action.url }}">{{ widget("forum_ui:" ~ action.key) }}</a>{% endfor %}<a href="{{ topic_history_url }}">{{ widget("forum_ui:history") }}</a></nav>{% endif %}
+  </article>
+  <h2 class="forum-section-title">{{ widget("forum_ui:replies") }} <span>{{ total }}</span></h2>

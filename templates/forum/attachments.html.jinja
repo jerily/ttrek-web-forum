@@ -1,0 +1,6 @@
+{% include "widgets.jinja" %}{% if attachments %}
+<details class="forum-attachments">
+  <summary>{{ widget("forum_ui:attachments_attachments") | replace("%attachments%", attachments|length | e) }}</summary>
+  <ul>{% for file in attachments %}<li><a href="{{ file.url }}">{{ file.filename }}</a></li>{% endfor %}</ul>
+</details>
+{% endif %}

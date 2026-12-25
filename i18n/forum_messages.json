@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {"key": "asset_not_found", "translations": {"en": "Asset not found."}},
+    {"key": "a_writable_member_request_is_required", "translations": {"en": "A writable member request is required."}},
+    {"key": "action_not_found", "translations": {"en": "Action not found."}},
+    {"key": "attachments_are_disabled_for_this_form", "translations": {"en": "Attachments are disabled for this form."}},
+    {"key": "captcha_did_not_match_or_expired_reload_the_form", "translations": {"en": "CAPTCHA did not match or expired. Reload the form and try again."}},
+    {"key": "discussion_changed_reload_and_try_again", "translations": {"en": "Discussion changed; reload and try again."}},
+    {"key": "discussion_lock_already_changed", "translations": {"en": "Discussion lock already changed."}},
+    {"key": "enter_a_topic_title", "translations": {"en": "Enter a topic title."}},
+    {"key": "expected_a_topic_id", "translations": {"en": "Expected a topic ID."}},
+    {"key": "expected_forum_posting_fields", "translations": {"en": "Expected forum posting fields."}},
+    {"key": "forum_is_unavailable", "translations": {"en": "Forum is unavailable."}},
+    {"key": "invalid_csrf_token", "translations": {"en": "Invalid CSRF token."}},
+    {"key": "invalid_forum_page", "translations": {"en": "Invalid forum page."}},
+    {"key": "invalid_moderation_filter", "translations": {"en": "Invalid moderation filter."}},
+    {"key": "invalid_page_number", "translations": {"en": "Invalid page number."}},
+    {"key": "invalid_topic_order", "translations": {"en": "Invalid topic order."}},
+    {"key": "member_not_found", "translations": {"en": "Member not found."}},
+    {"key": "moderator_permission_is_required", "translations": {"en": "Moderator permission is required."}},
+    {"key": "page_not_found", "translations": {"en": "Page not found."}},
+    {"key": "post_changed_reload_and_try_again", "translations": {"en": "Post changed; reload and try again."}},
+    {"key": "post_not_found", "translations": {"en": "Post not found."}},
+    {"key": "sign_in_to_post", "translations": {"en": "Sign in to post."}},
+    {"key": "this_discussion_is_not_open_for_replies", "translations": {"en": "This discussion is not open for replies."}},
+    {"key": "this_post_is_no_longer_pending", "translations": {"en": "This post is no longer pending."}},
+    {"key": "topic_not_found", "translations": {"en": "Topic not found."}},
+    {"key": "unknown_forum_operation", "translations": {"en": "Unknown forum operation."}},
+    {"key": "unknown_query_parameter", "translations": {"en": "Unknown query parameter."}},
+    {"key": "visibility_already_changed", "translations": {"en": "Visibility already changed."}}
+  ]
+}

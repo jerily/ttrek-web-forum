@@ -1,0 +1,2 @@
+{% include "widgets.jinja" %}<!doctype html><html lang="{{ locale }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title>{% include "page-assets.jinja" %}</head><body><header><a href="/">{{ widget("forum_ui:home") }}</a> · <a href="{{ prefix }}">{{ brand }}</a></header><main>{% block body %}{% endblock %}</main><footer>{% include "i18n-edit.jinja" %}</footer>
+</body></html>

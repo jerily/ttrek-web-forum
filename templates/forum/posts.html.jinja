@@ -1,0 +1,12 @@
+{% include "widgets.jinja" %}  <ol class="forum-list">{% for item in items %}
+    <li class="forum-post" id="{{ item.id }}">
+      {% if view != "topic" %}<h2><a href="{{ item.url }}">{{ item.title }}</a></h2>{% endif %}
+      <p class="forum-meta"><a href="{{ item.profile_url }}">{% if widget(item.profile_slot) %}{{ widget(item.profile_slot) }}{% else %}{{ item.member }}{% endif %}</a><span aria-hidden="true">·</span><time datetime="{{ item.created_at_datetime }}">{{ item.created_at_label }}</time>{% if item.locked %}<span class="forum-badge">{{ widget("forum_ui:locked") }}</span>{% endif %}{% if item.hidden %}<span class="forum-badge">{{ widget("forum_ui:hidden") }}</span>{% endif %}{% if item.status != "published" %}<span class="forum-badge">{{ widget("forum_ui:" ~ item.status) }}</span>{% endif %}</p>
+      {% if view == "index" and sort == "activity" %}<p class="forum-meta">{{ widget("forum_ui:latest_activity") }} <time datetime="{{ item.activity_datetime }}">{{ item.activity_label }}</time></p>{% endif %}
+      {% if view == "topic" or view == "queue" or view == "moderate" %}
+      {% set attachments = item.attachments %}{% include "forum/attachments.html.jinja" %}
+      <div class="post-body markdown">{{ item.body_html | safe }}</div>
+      {% endif %}
+      {% if can_moderate and view != "moderate" %}<nav class="forum-actions" aria-label="{{ widget("forum_ui:moderate_post") }}">{% for action in item.actions %}<a href="{{ action.url }}">{{ widget("forum_ui:" ~ action.key) }}</a>{% endfor %}</nav>{% endif %}
+    </li>
+  {% else %}<li class="forum-empty">{% if view == "queue" %}{{ widget("forum_ui:you_re_all_caught_up_no_posts_in_this") }}{% elif view == "topic" %}{{ widget("forum_ui:no_replies_yet_add_the_first_one_below") }}{% else %}{{ widget("forum_ui:no_discussions_yet_every_community_starts_with_a_hello") }}{% endif %}</li>{% endfor %}</ol>

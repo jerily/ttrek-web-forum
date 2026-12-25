@@ -1,0 +1,27 @@
+source [file join [file dirname [info script]] support.tcl]
+
+proc ::modtest::layout_fields {request context} {
+    lappend ::modtest::calls [dict get $request path]
+    return [dict create site_name [list S [dict get $context marker]]]
+}
+
+test forum-layout-1 {the forum uses its own master and provider only on full pages} -setup {
+    ::modtest::setup
+    set ::modtest::calls {}
+    set router $::modtest::router
+    set options {-config {master_template {<header>{{ site_name }}</header>{% block body %}{% endblock %}}}
+                 -layout-context ::modtest::layout_fields}
+    set dependencies [dict create ttrek-web-user $::modtest::auth]
+    set result [::ttrek::web::forum::mount $router [dict create prefix /studio dependencies $dependencies options $options]]
+} -body {
+    set page [$router dispatch {method GET path /studio} {marker Studio}]
+    set asset [$router dispatch {method GET path /studio/_assets/forum.css} {}]
+    set other [$router dispatch {method GET path /forum} {}]
+    list [dict get $result member prefix] [dict get $page statusCode] [string match {*<header>Studio</header>*web-forum*} [dict get $page body]] \
+        [dict get $asset statusCode] [dict get $other statusCode] $::modtest::calls
+} -cleanup {
+    ::modtest::cleanup
+    unset ::modtest::calls
+} -result {/studio 200 1 200 200 /studio}
+
+cleanupTests

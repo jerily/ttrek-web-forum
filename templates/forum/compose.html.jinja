@@ -1,0 +1,52 @@
+{% include "widgets.jinja" %}    {% if signed_in and can_reply %}
+    <form class="forum-compose" method="post" action="{{ action_url }}">
+  {% if editing %}<span hidden data-editor-copy
+    data-add_column_after="{{ widget('forum_ui:add_column_after') }}"
+    data-add_row_below="{{ widget('forum_ui:add_row_below') }}"
+    data-align_column_left="{{ widget('forum_ui:align_column_left') }}"
+    data-align_column_right="{{ widget('forum_ui:align_column_right') }}"
+    data-block_style="{{ widget('forum_ui:block_style') }}"
+    data-bold="{{ widget('forum_ui:bold') }}"
+    data-center_column="{{ widget('forum_ui:center_column') }}"
+    data-create_or_edit_link="{{ widget('forum_ui:create_or_edit_link') }}"
+    data-delete_column="{{ widget('forum_ui:delete_column') }}"
+    data-delete_row="{{ widget('forum_ui:delete_row') }}"
+    data-delete_table="{{ widget('forum_ui:delete_table') }}"
+    data-edit_markdown_source="{{ widget('forum_ui:edit_markdown_source') }}"
+    data-edit_this_document_in_markdown_source_to_preserve_its="{{ widget('forum_ui:edit_this_document_in_markdown_source_to_preserve_its') }}"
+    data-heading_1="{{ widget('forum_ui:heading_1') }}"
+    data-heading_2="{{ widget('forum_ui:heading_2') }}"
+    data-heading_3="{{ widget('forum_ui:heading_3') }}"
+    data-image="{{ widget('forum_ui:image') }}"
+    data-insert_image="{{ widget('forum_ui:insert_image') }}"
+    data-insert_table="{{ widget('forum_ui:insert_table') }}"
+    data-italic="{{ widget('forum_ui:italic') }}"
+    data-link="{{ widget('forum_ui:link') }}"
+    data-link_text="{{ widget('forum_ui:link_text') }}"
+    data-markdown="{{ widget('forum_ui:markdown') }}"
+    data-markdown_editor="{{ widget('forum_ui:markdown_editor') }}"
+    data-markdown_editor_controls="{{ widget('forum_ui:markdown_editor_controls') }}"
+    data-normal="{{ widget('forum_ui:normal') }}"
+    data-ordered_list="{{ widget('forum_ui:ordered_list') }}"
+    data-preview="{{ widget('forum_ui:preview') }}"
+    data-quote="{{ widget('forum_ui:quote') }}"
+    data-redo="{{ widget('forum_ui:redo') }}"
+    data-reset_column_alignment="{{ widget('forum_ui:reset_column_alignment') }}"
+    data-return_to_rich_editor="{{ widget('forum_ui:return_to_rich_editor') }}"
+    data-table="{{ widget('forum_ui:table') }}"
+    data-table_actions="{{ widget('forum_ui:table_actions') }}"
+    data-undo="{{ widget('forum_ui:undo') }}"
+    data-unordered_list="{{ widget('forum_ui:unordered_list') }}"
+    data-url="{{ widget('forum_ui:url') }}"></span>{% endif %}<input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if view == "new" %}<label for="forum-title">{{ widget("forum_ui:title") }}</label><input id="forum-title" name="title" maxlength="{{ title_max_length }}" required>{% else %}<h2>{{ widget("forum_ui:add_your_reply") }}</h2>{% endif %}
+      <label for="forum-message">{{ widget("forum_ui:your_message") }}</label><textarea id="forum-message" name="body" rows="8" maxlength="{{ body_max_length }}"{% if editing %} data-markdown-editor{% endif %} required></textarea>
+      {% if widget("image_picker") %}
+      {{ widget("image_picker") }}
+      <p data-image-feedback tabindex="-1" role="alert" hidden>{{ widget("forum_ui:an_image_in_the_text_is_no_longer_selected") }}</p>
+      {% endif %}
+      {% if widget("attachment_picker") %}{{ widget("attachment_picker") }}{% endif %}
+      {% include "forum/captcha.html.jinja" %}
+      {% if moderation %}<p class="forum-help">{{ widget("forum_ui:a_moderator_will_review_your_post_before_it_appears") }}</p>{% endif %}
+      <button class="forum-button" type="submit">{% if moderation %}{{ widget("forum_ui:submit_for_review") }}{% else %}{{ widget("forum_ui:post") }}{% endif %}</button>
+    </form>
+    {% elif not signed_in and can_reply %}<p class="forum-notice"><a href="{{ login_url }}">{{ widget("forum_ui:sign_in_to_join_the_conversation") }}</a>.</p>{% endif %}

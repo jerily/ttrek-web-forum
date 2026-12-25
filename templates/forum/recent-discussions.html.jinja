@@ -1,0 +1,7 @@
+{% include "widgets.jinja" %}<ul class="forum-recent-discussions">
+{% for topic in items %}
+  <li><a href="{{ topic.url }}">{{ topic.title }}</a> <time datetime="{{ topic.datetime }}">{{ topic.label }}</time></li>
+{% else %}
+  <li>{{ widget("forum_ui:no_discussions_yet") }}</li>
+{% endfor %}
+</ul>
